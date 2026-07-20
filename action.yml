@@ -18,6 +18,11 @@ runs:
       with:
         php-version: '8.3'
         extensions: curl, simplexml
+        tools: composer
+
+    - shell: bash
+      working-directory: ${{ github.action_path }}
+      run: composer install --no-dev --no-interaction --prefer-dist
 
     - shell: bash
       run: php "${{ github.action_path }}/bin/newsletter.php" --config="${{ inputs.config }}" --state="${{ inputs.state }}"
