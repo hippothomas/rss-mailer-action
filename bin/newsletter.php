@@ -38,7 +38,7 @@ if ($newItems === []) {
 
 // On ne marque les items comme "vus" qu'une fois le mail envoyé avec succès,
 // pour pouvoir réessayer au prochain run en cas d'échec SMTP.
-(new Mailer())->send($newItems, $config->subjectPrefix());
+(new Mailer())->send($newItems, $config->subjectPrefix(), count($config->feeds()));
 
 foreach ($newItems as $item) {
     $seenStore->markSeen($item);

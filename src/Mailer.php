@@ -9,8 +9,20 @@ use PHPMailer\PHPMailer\PHPMailer;
 /** Envoie la liste des nouveaux liens par email via SMTP. */
 final class Mailer
 {
+    private const TEMPLATE_PATH = __DIR__ . '/../newsletter-template.html';
+
+    private const ARTICLE_START = '<!-- ARTICLE:START -->';
+    private const ARTICLE_END = '<!-- ARTICLE:END -->';
+
+    /** @var array<int, string> Noms des mois en français, indexés de 1 à 12. */
+    private const MONTHS = [
+        1 => 'janvier', 2 => 'février', 3 => 'mars', 4 => 'avril',
+        5 => 'mai', 6 => 'juin', 7 => 'juillet', 8 => 'août',
+        9 => 'septembre', 10 => 'octobre', 11 => 'novembre', 12 => 'décembre',
+    ];
+
     /** @param FeedItem[] $items */
-    public function send(array $items, string $subjectPrefix): void
+    public function send(array $items, string $subjectPrefix, int $feedCount = 0): void
     {
         $mailer = new PHPMailer(true);
         $mailer->isSMTP();
@@ -29,27 +41,82 @@ final class Mailer
 
         $mailer->Subject = trim($subjectPrefix . ' ' . count($items) . ' nouveau(x) lien(s)');
         $mailer->isHTML(true);
-        $mailer->Body = $this->buildBody($items);
+        $mailer->Body = $this->buildBody($items, $feedCount);
 
         $mailer->send();
     }
 
     /** @param FeedItem[] $items */
-    private function buildBody(array $items): string
+    private function buildBody(array $items, int $feedCount): string
     {
-        $rows = '';
-        foreach ($items as $item) {
-            $date = $item->publishedAt?->format('d/m/Y H:i') ?? '';
-            $rows .= sprintf(
-                '<li><a href="%s">%s</a> — <em>%s</em>%s</li>' . "\n",
-                htmlspecialchars($item->link),
-                htmlspecialchars($item->title),
-                htmlspecialchars($item->sourceName),
-                $date !== '' ? " ({$date})" : '',
-            );
+        $template = file_get_contents(self::TEMPLATE_PATH);
+        if ($template === false) {
+            throw new \RuntimeException('Template email introuvable : ' . self::TEMPLATE_PATH);
         }
 
-        return "<ul>\n{$rows}</ul>";
+        $articleTemplate = $this->extractArticleTemplate($template);
+
+        $articles = '';
+        foreach ($items as $item) {
+            $articles .= strtr($articleTemplate, [
+                '{{SOURCE}}' => htmlspecialchars($item->sourceName),
+                '{{LINK}}' => htmlspecialchars($item->link),
+                '{{TITLE}}' => htmlspecialchars($item->title),
+                '{{DATE}}' => htmlspecialchars($this->formatItemDate($item->publishedAt)),
+            ]);
+        }
+
+        $body = $this->replaceArticleBlock($template, $articles);
+
+        return strtr($body, [
+            '{{EDITION_DATE}}' => htmlspecialchars($this->formatFrenchDate(new \DateTimeImmutable())),
+            '{{SELECTED_COUNT}}' => (string) count($items),
+            '{{FEED_COUNT}}' => (string) $feedCount,
+        ]);
+    }
+
+    /** Récupère le bloc d'un article situé entre les marqueurs ARTICLE:START / ARTICLE:END. */
+    private function extractArticleTemplate(string $template): string
+    {
+        $start = strpos($template, self::ARTICLE_START);
+        $end = strpos($template, self::ARTICLE_END);
+        if ($start === false || $end === false || $end < $start) {
+            throw new \RuntimeException('Marqueurs ARTICLE:START / ARTICLE:END absents du template.');
+        }
+
+        $start += strlen(self::ARTICLE_START);
+
+        return substr($template, $start, $end - $start);
+    }
+
+    /** Remplace le bloc entre marqueurs (marqueurs compris) par les articles rendus. */
+    private function replaceArticleBlock(string $template, string $articles): string
+    {
+        $start = strpos($template, self::ARTICLE_START);
+        $end = strpos($template, self::ARTICLE_END) + strlen(self::ARTICLE_END);
+
+        return substr($template, 0, $start) . $articles . substr($template, $end);
+    }
+
+    /** Ex. : "20 juillet 2026". */
+    private function formatFrenchDate(\DateTimeImmutable $date): string
+    {
+        return sprintf(
+            '%d %s %d',
+            (int) $date->format('j'),
+            self::MONTHS[(int) $date->format('n')],
+            (int) $date->format('Y'),
+        );
+    }
+
+    /** Ex. : "19 juillet 2026 · 07:23" (chaîne vide si la date est inconnue). */
+    private function formatItemDate(?\DateTimeImmutable $date): string
+    {
+        if ($date === null) {
+            return '';
+        }
+
+        return $this->formatFrenchDate($date) . ' · ' . $date->format('H:i');
     }
 
     /** @return string[] */

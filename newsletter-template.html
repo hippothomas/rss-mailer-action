@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light dark" />
+<meta name="supported-color-schemes" content="light dark" />
+<title>Newsletter</title>
+<!--[if mso]>
+<style type="text/css">
+table { border-collapse: collapse; }
+</style>
+<![endif]-->
+</head>
+<body style="margin:0; padding:0; background-color:#f0eefb;">
+  <span style="display:none; font-size:1px; color:#f0eefb; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden;">
+    Les derniers articles à lire aujourd'hui.
+  </span>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f0eefb;">
+    <tr>
+      <td align="center" style="padding: 32px 16px;">
+
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%;">
+
+          <!-- Header band -->
+          <tr>
+            <td style="background-color:#4b2ff2; padding: 40px 40px 32px 40px; border-radius: 2px 2px 0 0;" bgcolor="#4b2ff2">
+              <span style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; letter-spacing: 2px; color: #c9bcff; text-transform: uppercase; font-weight: bold;">
+                Édition du {{EDITION_DATE}}
+              </span>
+              <br />
+              <span style="font-family: Arial, Helvetica, sans-serif; font-size: 28px; line-height: 1.3; color: #ffffff; font-weight: bold; mso-line-height-rule: exactly;">
+                La sélection du jour
+              </span>
+            </td>
+          </tr>
+
+          <!-- Articles -->
+          <tr>
+            <td style="background-color:#ffffff; padding: 24px 24px 8px 24px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <!-- ARTICLE:START -->
+                <tr>
+                  <td style="padding: 0 16px 16px 16px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f6f4ff; border-left: 4px solid #4b2ff2; border-radius: 2px;" bgcolor="#f6f4ff">
+                      <tr>
+                        <td style="padding: 20px 24px;">
+                          <span style="font-family: Arial, Helvetica, sans-serif; font-size: 11px; letter-spacing: 1px; color: #6f4bf2; text-transform: uppercase; font-weight: bold;">
+                            {{SOURCE}}
+                          </span>
+                          <br />
+                          <a href="{{LINK}}" style="font-family: Arial, Helvetica, sans-serif; font-size: 18px; line-height: 1.4; color: #1a1330; font-weight: bold; text-decoration: none; mso-line-height-rule: exactly;">
+                            {{TITLE}}
+                          </a>
+                          <br />
+                          <span style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #7a7290;">
+                            {{DATE}}
+                          </span>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                <!-- ARTICLE:END -->
+              </table>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background-color:#ffffff; padding: 8px 40px 20px 40px; border-radius: 0 0 2px 2px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="border-top: 1px solid #ece9f9; padding-top: 20px;">
+                    <span style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 1.6; color: #9992b0; mso-line-height-rule: exactly;">
+                      {{SELECTED_COUNT}} article(s) retenu(s) parmi {{FEED_COUNT}} flux RSS suivis aujourd'hui.
+                    </span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+        </table>
+
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
