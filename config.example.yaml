@@ -1,0 +1,13 @@
+newsletter:
+  default_lookback: 48h
+
+mail:
+  subject_prefix: "[Newsletter]"
+
+sources:
+  rss:
+    - name: Go Blog
+      url: https://blog.golang.org/feed.atom
+
+    - name: Symfony Blog
+      url: https://feeds.feedburner.com/symfony/blog

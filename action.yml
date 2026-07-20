@@ -1,0 +1,33 @@
+name: 'RSS Mailer'
+description: "Envoie par email les nouveaux liens des flux RSS/Atom d'un config.yaml, sans IA."
+
+inputs:
+  config:
+    description: 'Chemin vers le fichier de config YAML, dans le repo appelant'
+    required: false
+    default: 'config.yaml'
+  state:
+    description: "Chemin vers le fichier d'état des liens déjà envoyés, dans le repo appelant"
+    required: false
+    default: 'state/seen.json'
+
+runs:
+  using: 'composite'
+  steps:
+    - uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.3'
+        extensions: curl, simplexml
+
+    - shell: bash
+      run: php "${{ github.action_path }}/bin/newsletter.php" --config="${{ inputs.config }}" --state="${{ inputs.state }}"
+
+    - shell: bash
+      run: |
+        if [ -n "$(git status --porcelain "${{ inputs.state }}")" ]; then
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "${{ inputs.state }}"
+          git commit -m "chore: update seen links state"
+          git push
+        fi
