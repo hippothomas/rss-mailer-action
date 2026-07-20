@@ -80,14 +80,52 @@ sources:
 
 ### Secrets
 
-`SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM_NAME`, `MAIL_FROM_EMAIL`,
-`NEWSLETTER_RECIPIENTS` (emails séparés par des virgules).
+Requis : `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM_NAME`,
+`MAIL_FROM_EMAIL`, `NEWSLETTER_RECIPIENTS` (emails séparés par des virgules).
+
+Optionnels :
+
+| Variable | Valeurs | Défaut | Rôle |
+|---|---|---|---|
+| `SMTP_ENCRYPTION` | `tls` (STARTTLS) · `ssl` (SMTPS/465) · `none` | déduit du port | Chiffrement de la connexion SMTP |
+| `SMTP_AUTH` | `true` · `false` | `true` | Authentification SMTP (mettre `false` pour un serveur de test) |
 
 ## Développer / tester cette action en local
 
+Les variables sont chargées depuis un fichier `.env` (versionné, valeurs d'exemple) puis `.env.local`
+(non versionné, vos vraies valeurs) via `symfony/dotenv`. Créez votre `.env.local` :
+
 ```bash
 composer install
-export SMTP_HOST=... SMTP_PORT=... SMTP_USERNAME=... SMTP_PASSWORD=...
-export MAIL_FROM_NAME=... MAIL_FROM_EMAIL=... NEWSLETTER_RECIPIENTS=...
+cp .env .env.local   # puis éditez .env.local
+```
+
+Aucune variable à passer en ligne de commande, tout vient de `.env.local` :
+
+```bash
 php bin/newsletter.php --config=config.example.yaml --state=/tmp/seen.json
 ```
+
+> Le script n'envoie que s'il y a de **nouveaux** liens : supprimez le fichier d'état
+> (`rm /tmp/seen.json`) entre deux essais pour reforcer l'envoi.
+
+### Prévisualiser le mail avec Mailpit
+
+[Mailpit](https://mailpit.axllent.org/) est un serveur SMTP de test qui capture les mails sans rien
+envoyer vers l'extérieur. Un [`docker-compose.yml`](docker-compose.yml) est fourni :
+
+```bash
+docker compose up -d        # SMTP sur :1025, interface web sur http://localhost:8025
+```
+
+Renseignez ce bloc dans votre `.env.local` pour viser Mailpit (ni chiffrement ni auth) :
+
+```dotenv
+SMTP_HOST=127.0.0.1
+SMTP_PORT=1025
+SMTP_ENCRYPTION=none
+SMTP_AUTH=false
+```
+
+Lancez l'envoi puis ouvrez **http://localhost:8025** pour voir le rendu du template. `docker compose
+down` pour tout arrêter.

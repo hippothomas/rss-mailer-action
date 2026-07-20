@@ -28,10 +28,25 @@ final class Mailer
         $mailer->isSMTP();
         $mailer->Host = $this->env('SMTP_HOST');
         $mailer->Port = (int) ($this->env('SMTP_PORT', required: false) ?: 587);
-        $mailer->SMTPAuth = true;
-        $mailer->Username = $this->env('SMTP_USERNAME');
-        $mailer->Password = $this->env('SMTP_PASSWORD');
-        $mailer->SMTPSecure = $mailer->Port === 465 ? PHPMailer::ENCRYPTION_SMTPS : PHPMailer::ENCRYPTION_STARTTLS;
+
+        // Chiffrement : tls (STARTTLS), ssl (SMTPS/465) ou none. Par défaut, déduit du port.
+        $encryption = strtolower($this->env('SMTP_ENCRYPTION', required: false))
+            ?: ($mailer->Port === 465 ? 'ssl' : 'tls');
+        $mailer->SMTPSecure = match ($encryption) {
+            'none', 'off', 'false' => '',
+            'ssl', 'smtps' => PHPMailer::ENCRYPTION_SMTPS,
+            default => PHPMailer::ENCRYPTION_STARTTLS,
+        };
+        if ($mailer->SMTPSecure === '') {
+            $mailer->SMTPAutoTLS = false; // n'essaie pas STARTTLS même si le serveur l'annonce (ex. Mailpit).
+        }
+
+        // Auth activée par défaut ; désactivable pour un serveur de test (ex. Mailpit).
+        $mailer->SMTPAuth = filter_var($this->env('SMTP_AUTH', required: false) ?: 'true', FILTER_VALIDATE_BOOL);
+        if ($mailer->SMTPAuth) {
+            $mailer->Username = $this->env('SMTP_USERNAME');
+            $mailer->Password = $this->env('SMTP_PASSWORD');
+        }
         $mailer->CharSet = 'UTF-8';
 
         $mailer->setFrom($this->env('MAIL_FROM_EMAIL'), $this->env('MAIL_FROM_NAME', required: false) ?: 'Newsletter');

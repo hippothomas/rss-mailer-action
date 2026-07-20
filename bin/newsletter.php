@@ -9,6 +9,14 @@ use Newsletter\Config;
 use Newsletter\FeedReader;
 use Newsletter\Mailer;
 use Newsletter\SeenStore;
+use Symfony\Component\Dotenv\Dotenv;
+
+// Charge .env (valeurs d'exemple) puis .env.local (vraies valeurs, non versionné).
+// Les variables d'environnement réelles (secrets GitHub Actions) restent prioritaires.
+$envFile = __DIR__ . '/../.env';
+if (is_file($envFile)) {
+    (new Dotenv())->usePutenv()->loadEnv($envFile);
+}
 
 $options = getopt('', ['config::', 'state::']);
 $configPath = $options['config'] ?? 'config.yaml';
